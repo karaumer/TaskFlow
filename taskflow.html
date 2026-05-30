@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Task Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --bg4: #222230;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f8;
+    --text2: #9999b8;
+    --text3: #66667a;
+    --accent: #7c6dfa;
+    --accent2: #9d91fb;
+    --accent-bg: rgba(124,109,250,0.12);
+    --green: #22d3a5;
+    --green-bg: rgba(34,211,165,0.1);
+    --amber: #f5a623;
+    --amber-bg: rgba(245,166,35,0.1);
+    --red: #f05a5a;
+    --red-bg: rgba(240,90,90,0.1);
+    --blue: #4fa3e8;
+    --blue-bg: rgba(79,163,232,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* ── LOGIN ── */
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .login-page::before {
+    content:'';
+    position:absolute;
+    width:600px; height:600px;
+    background: radial-gradient(circle, rgba(124,109,250,0.15) 0%, transparent 70%);
+    top:-100px; left:-100px;
+    pointer-events:none;
+  }
+  .login-page::after {
+    content:'';
+    position:absolute;
+    width:400px; height:400px;
+    background: radial-gradient(circle, rgba(34,211,165,0.08) 0%, transparent 70%);
+    bottom:-50px; right:-50px;
+    pointer-events:none;
+  }
+  .login-card {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 420px;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow);
+  }
+  .login-logo {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 32px;
+  }
+  .login-logo-icon {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 18px;
+    color: white;
+  }
+  .login-logo-text { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+  .login-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .login-sub { color: var(--text2); font-size: 14px; margin-bottom: 32px; }
+
+  .tab-switch {
+    display: flex; background: var(--bg3); border-radius: var(--radius-sm);
+    padding: 4px; margin-bottom: 28px;
+  }
+  .tab-btn {
+    flex:1; padding: 8px; border:none; background:transparent; color:var(--text2);
+    border-radius: 6px; cursor:pointer; font-family:'DM Sans',sans-serif;
+    font-size:14px; font-weight:500; transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--accent); color: white; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { display:block; font-size:13px; color:var(--text2); margin-bottom:6px; font-weight:500; }
+  .form-input {
+    width:100%; padding: 11px 14px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+
+  .btn-primary {
+    width:100%; padding:12px; background: var(--accent);
+    border:none; border-radius: var(--radius-sm); color:white;
+    font-family:'Syne',sans-serif; font-size:15px; font-weight:600;
+    cursor:pointer; transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  .divider { display:flex; align-items:center; gap:12px; margin:20px 0; }
+  .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+  .divider span { font-size:12px; color:var(--text3); }
+
+  .btn-google {
+    width:100%; padding:11px; background:transparent;
+    border:1px solid var(--border2); border-radius:var(--radius-sm);
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
+    transition: all 0.2s;
+  }
+  .btn-google:hover { background: var(--bg3); border-color: var(--border2); }
+  .google-icon { width:18px; height:18px; }
+
+  /* ── APP LAYOUT ── */
+  .app { display:flex; min-height:100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px; min-height:100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display:flex; flex-direction:column;
+    padding: 24px 16px;
+    flex-shrink:0;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    display:flex; align-items:center; gap:10px;
+    margin-bottom: 32px; padding: 0 8px;
+  }
+  .sidebar-logo-icon {
+    width:32px; height:32px; background:var(--accent);
+    border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; font-size:14px; color:white;
+  }
+  .sidebar-logo-text { font-family:'Syne',sans-serif; font-weight:700; font-size:17px; }
+
+  .sidebar-section-label {
+    font-size:11px; font-weight:600; color:var(--text3);
+    text-transform:uppercase; letter-spacing:1px;
+    padding: 0 8px; margin-bottom:8px;
+  }
+  .sidebar-nav { display:flex; flex-direction:column; gap:2px; margin-bottom:24px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 12px; border-radius:var(--radius-sm);
+    cursor:pointer; color:var(--text2); font-size:14px; font-weight:500;
+    transition: all 0.15s; border:none; background:transparent; width:100%;
+    text-align:left;
+  }
+  .nav-item:hover { background:var(--bg3); color:var(--text); }
+  .nav-item.active { background:var(--accent-bg); color:var(--accent2); }
+  .nav-item svg { width:18px; height:18px; flex-shrink:0; }
+
+  .sidebar-bottom { margin-top:auto; }
+  .user-chip {
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 12px; border-radius:var(--radius-sm);
+    background:var(--bg3); cursor:pointer;
+  }
+  .avatar {
+    width:32px; height:32px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:600;
+  }
+  .av-admin { background:var(--accent-bg); color:var(--accent2); }
+  .av-user { background:var(--green-bg); color:var(--green); }
+  .user-info { flex:1; min-width:0; }
+  .user-name { font-size:13px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-role { font-size:11px; color:var(--text3); }
+
+  /* ── TOPBAR ── */
+  .main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .topbar {
+    height:64px; background:var(--bg2);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center;
+    padding: 0 28px; gap:16px;
+    position:sticky; top:0; z-index:10;
+  }
+  .topbar-title { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; flex:1; }
+  .topbar-actions { display:flex; align-items:center; gap:12px; }
+  .notif-btn {
+    width:38px; height:38px; border-radius:var(--radius-sm);
+    background:var(--bg3); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; position:relative; color:var(--text2);
+    transition: all 0.15s;
+  }
+  .notif-btn:hover { color:var(--text); border-color:var(--border2); }
+  .notif-dot {
+    position:absolute; top:6px; right:6px;
+    width:8px; height:8px; border-radius:50%;
+    background:var(--red); border:2px solid var(--bg2);
+    display:none;
+  }
+  .notif-dot.show { display:block; }
+  .notif-count {
+    position:absolute; top:-4px; right:-4px;
+    min-width:18px; height:18px; border-radius:9px;
+    background:var(--red); color:white;
+    font-size:10px; font-weight:700;
+    display:none; align-items:center; justify-content:center;
+    padding: 0 4px;
+    border: 2px solid var(--bg2);
+  }
+  .notif-count.show { display:flex; }
+
+  /* ── CONTENT ── */
+  .content { flex:1; padding:28px; overflow-y:auto; }
+
+  /* ── PANEL SECTIONS ── */
+  .panel-hidden { display:none; }
+  .panel-active { display:block; }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px;
+  }
+  .stat-label { font-size:12px; color:var(--text3); font-weight:500; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:28px; font-weight:700; margin-bottom:4px; }
+  .stat-sub { font-size:12px; color:var(--text3); }
+  .stat-accent { color:var(--accent2); }
+  .stat-green { color:var(--green); }
+  .stat-amber { color:var(--amber); }
+  .stat-red { color:var(--red); }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .section-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+
+  /* ── TABLE ── */
+  .card-box {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:var(--radius); overflow:hidden; margin-bottom:24px;
+  }
+  .card-box-header {
+    padding:16px 20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-box-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; }
+
+  table { width:100%; border-collapse:collapse; }
+  th { font-size:11px; color:var(--text3); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; padding:10px 20px; text-align:left; background:var(--bg3); }
+  td { padding:12px 20px; font-size:14px; border-top:1px solid var(--border); }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+
+  /* ── BADGES ── */
+  .badge {
+    display:inline-flex; align-items:center; padding:3px 10px;
+    border-radius:20px; font-size:11px; font-weight:600;
+  }
+  .badge-green { background:var(--green-bg); color:var(--green); }
+  .badge-amber { background:var(--amber-bg); color:var(--amber); }
+  .badge-red { background:var(--red-bg); color:var(--red); }
+  .badge-blue { background:var(--blue-bg); color:var(--blue); }
+  .badge-accent { background:var(--accent-bg); color:var(--accent2); }
+  .badge-gray { background:rgba(255,255,255,0.06); color:var(--text3); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding:8px 16px; border-radius:var(--radius-sm); border:none;
+    cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px;
+    font-weight:500; transition:all 0.15s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-sm { padding:5px 12px; font-size:12px; }
+  .btn-accent { background:var(--accent); color:white; }
+  .btn-accent:hover { background:var(--accent2); }
+  .btn-outline { background:transparent; border:1px solid var(--border2); color:var(--text2); }
+  .btn-outline:hover { background:var(--bg3); color:var(--text); }
+  .btn-green { background:var(--green-bg); color:var(--green); border:1px solid rgba(34,211,165,0.2); }
+  .btn-green:hover { background:rgba(34,211,165,0.2); }
+  .btn-amber { background:var(--amber-bg); color:var(--amber); border:1px solid rgba(245,166,35,0.2); }
+  .btn-red { background:var(--red-bg); color:var(--red); border:1px solid rgba(240,90,90,0.2); }
+  .btn-danger { background:var(--red); color:white; }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100; display:none;
+  }
+  .modal-backdrop.open { display:flex; }
+  .modal {
+    background:var(--bg2); border:1px solid var(--border2);
+    border-radius:16px; padding:32px; width:480px; max-width:95vw;
+    box-shadow:var(--shadow);
+    max-height:90vh; overflow-y:auto;
+  }
+  .modal-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; margin-bottom:24px; }
+  .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; }
+  .select-input {
+    width:100%; padding:10px 14px;
+    background:var(--bg3); border:1px solid var(--border);
+    border-radius:var(--radius-sm); color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; cursor:pointer;
+  }
+  .select-input:focus { border-color:var(--accent); }
+  textarea.form-input { resize:vertical; min-height:80px; }
+
+  /* ── NOTIF PANEL ── */
+  .notif-panel {
+    position:fixed; top:64px; right:20px;
+    width:320px; background:var(--bg2);
+    border:1px solid var(--border2); border-radius:var(--radius);
+    box-shadow:var(--shadow); z-index:50; display:none;
+    max-height:440px; overflow-y:auto;
+  }
+  .notif-panel.open { display:block; }
+  .notif-panel-header {
+    padding:14px 16px; border-bottom:1px solid var(--border);
+    font-family:'Syne',sans-serif; font-size:13px; font-weight:700;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .notif-item {
+    padding:12px 16px; border-bottom:1px solid var(--border);
+    cursor:pointer; transition:background 0.15s;
+  }
+  .notif-item:hover { background:var(--bg3); }
+  .notif-item.unread { background:rgba(124,109,250,0.05); }
+  .notif-item-title { font-size:13px; font-weight:500; margin-bottom:3px; }
+  .notif-item-sub { font-size:12px; color:var(--text3); }
+  .notif-item-time { font-size:11px; color:var(--text3); margin-top:4px; }
+
+  /* ── TASK CARD (User view) ── */
+  .task-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .task-card {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px; position:relative;
+    overflow:hidden; transition:border-color 0.2s;
+  }
+  .task-card:hover { border-color:var(--border2); }
+  .task-card-accent { position:absolute; top:0; left:0; width:3px; height:100%; }
+  .accent-accent { background:var(--accent); }
+  .accent-green { background:var(--green); }
+  .accent-amber { background:var(--amber); }
+  .accent-red { background:var(--red); }
+  .task-card-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:8px; margin-left:10px; }
+  .task-card-desc { font-size:13px; color:var(--text2); line-height:1.6; margin-bottom:12px; margin-left:10px; }
+  .task-card-meta { display:flex; align-items:center; gap:8px; margin-bottom:14px; margin-left:10px; }
+  .task-card-actions { display:flex; gap:8px; flex-wrap:wrap; margin-left:10px; }
+  .due-badge {
+    display:flex; align-items:center; gap:5px;
+    font-size:12px; color:var(--text3);
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    height:4px; background:var(--bg4); border-radius:2px; overflow:hidden; margin:8px 0;
+  }
+  .progress-fill { height:100%; border-radius:2px; transition:width 0.5s; }
+  .pf-accent { background:var(--accent); }
+  .pf-green { background:var(--green); }
+  .pf-amber { background:var(--amber); }
+
+  /* ── OWN TASK FORM ── */
+  .own-task-form {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px; margin-bottom:24px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .panel-active { animation: fadeIn 0.2s ease; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+  .pulse { animation: pulse 1s ease 3; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    padding:48px 20px; text-align:center; color:var(--text3);
+  }
+  .empty-state svg { opacity:0.3; margin-bottom:12px; }
+  .empty-state p { font-size:14px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--bg4); border-radius:3px; }
+
+  /* ── SETTINGS PANEL ── */
+  .settings-group { margin-bottom:24px; }
+  .settings-group-title { font-size:12px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px; }
+  .settings-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 0; border-bottom:1px solid var(--border);
+  }
+  .settings-row-info { }
+  .settings-row-label { font-size:14px; font-weight:500; }
+  .settings-row-sub { font-size:12px; color:var(--text3); }
+  .toggle {
+    width:40px; height:22px; background:var(--bg4); border-radius:11px;
+    position:relative; cursor:pointer; transition:background 0.2s;
+    border:none; flex-shrink:0;
+  }
+  .toggle.on { background:var(--accent); }
+  .toggle::after {
+    content:''; position:absolute; width:16px; height:16px;
+    background:white; border-radius:50%; top:3px; left:3px;
+    transition:transform 0.2s;
+  }
+  .toggle.on::after { transform:translateX(18px); }
+
+  /* ── PRIORITY ── */
+  .priority-high { color:var(--red); }
+  .priority-medium { color:var(--amber); }
+  .priority-low { color:var(--green); }
+
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:600px) { .two-col { grid-template-columns:1fr; } }
+
+  .alert {
+    padding:12px 16px; border-radius:var(--radius-sm); font-size:13px;
+    margin-bottom:16px; display:none;
+  }
+  .alert.show { display:block; }
+  .alert-success { background:var(--green-bg); color:var(--green); border:1px solid rgba(34,211,165,0.2); }
+  .alert-error { background:var(--red-bg); color:var(--red); border:1px solid rgba(240,90,90,0.2); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN PAGE ═══════════════════ -->
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">TF</div>
+      <span class="login-logo-text">TaskFlow</span>
+    </div>
+    <h2 class="login-title">Welcome back</h2>
+    <p class="login-sub">Sign in to manage your tasks and team</p>
+
+    <div class="tab-switch">
+      <button class="tab-btn active" onclick="switchTab('admin')">Admin</button>
+      <button class="tab-btn" onclick="switchTab('user')">User</button>
+    </div>
+
+    <div id="alertLogin" class="alert"></div>
+
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input class="form-input" id="loginEmail" type="email" placeholder="you@company.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="loginPassword" type="password" placeholder="••••••••">
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()" style="margin-top:4px;">Sign in</button>
+
+    <div class="divider"><span>or continue with</span></div>
+
+    <button class="btn-google" onclick="doGoogleLogin()">
+      <svg class="google-icon" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <p style="font-size:12px; color:var(--text3); text-align:center; margin-top:20px;">
+      Demo: Admin → admin@taskflow.com / admin123 &nbsp;|&nbsp; User → user@taskflow.com / user123
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════ ADMIN APP ═══════════════════ -->
+<div id="adminApp" class="app" style="display:none;">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">TF</div>
+      <span class="sidebar-logo-text">TaskFlow</span>
+    </div>
+    <div class="sidebar-section-label">Main</div>
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="adminNav('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="adminNav('assign',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Assign Task
+      </button>
+      <button class="nav-item" onclick="adminNav('tasks',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        View Tasks
+      </button>
+      <button class="nav-item" onclick="adminNav('progress',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        User Progress
+      </button>
+      <button class="nav-item" onclick="adminNav('owntasks',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/></svg>
+        My Tasks
+      </button>
+    </div>
+    <div class="sidebar-section-label">System</div>
+    <div class="sidebar-nav">
+      <button class="nav-item" onclick="adminNav('settings',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="avatar av-admin">AD</div>
+        <div class="user-info">
+          <div class="user-name">Admin</div>
+          <div class="user-role">Administrator</div>
+        </div>
+        <svg onclick="doLogout()" style="width:16px;height:16px;color:var(--text3);cursor:pointer;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="adminPageTitle">Dashboard</span>
+      <div class="topbar-actions">
+        <div class="notif-btn" onclick="toggleNotifPanel('admin')" id="adminNotifBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-count" id="adminNotifCount">0</span>
+        </div>
+        <button class="btn btn-accent" onclick="adminNav('assign', document.querySelector('.nav-item:nth-child(2)'))">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          New Task
+        </button>
+      </div>
+    </div>
+
+    <!-- Notif Panel Admin -->
+    <div class="notif-panel" id="adminNotifPanel">
+      <div class="notif-panel-header">
+        <span>Notifications</span>
+        <button onclick="clearNotifs('admin')" class="btn btn-sm btn-outline">Clear all</button>
+      </div>
+      <div id="adminNotifList">
+        <div class="empty-state" style="padding:24px"><p>No notifications yet</p></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ADMIN DASHBOARD -->
+      <div id="admin-panel-dashboard" class="panel-active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Tasks</div>
+            <div class="stat-value stat-accent" id="stat-total">0</div>
+            <div class="stat-sub">All assigned tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value stat-amber" id="stat-inprogress">0</div>
+            <div class="stat-sub">Being worked on</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value stat-green" id="stat-done">0</div>
+            <div class="stat-sub">Finished tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value stat-red" id="stat-pending">0</div>
+            <div class="stat-sub">Not started yet</div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <span class="card-box-title">Recent Activity</span>
+          </div>
+          <div id="recentActivity">
+            <div class="empty-state"><p>No activity yet — assign a task to get started</p></div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <span class="card-box-title">Team Members</span>
+          </div>
+          <table>
+            <thead><tr><th>User</th><th>Assigned</th><th>In Progress</th><th>Done</th><th>Rate</th></tr></thead>
+            <tbody id="teamTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ASSIGN TASK -->
+      <div id="admin-panel-assign" class="panel-hidden">
+        <div class="own-task-form">
+          <h3 style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:20px;">Assign Task to User</h3>
+          <div id="alertAssign" class="alert"></div>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">Task Title</label>
+              <input class="form-input" id="aTitle" placeholder="e.g. Design landing page">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assign to</label>
+              <select class="form-input select-input" id="aUser">
+                <option value="">Select user...</option>
+                <option value="Alex Johnson">Alex Johnson</option>
+                <option value="Sara Lee">Sara Lee</option>
+                <option value="Mike Chen">Mike Chen</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-input" id="aDesc" placeholder="Task details and requirements..."></textarea>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">Due Date</label>
+              <input class="form-input" id="aDue" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select class="form-input select-input" id="aPriority">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button class="btn btn-accent" onclick="assignTask()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              Assign Task
+            </button>
+            <button class="btn btn-outline" onclick="clearAssignForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW TASKS -->
+      <div id="admin-panel-tasks" class="panel-hidden">
+        <div class="section-header">
+          <span class="section-title">All Assigned Tasks</span>
+          <div style="display:flex;gap:8px;">
+            <select class="form-input select-input" id="filterUser" onchange="renderAdminTasks()" style="width:auto;padding:8px 12px;font-size:13px;">
+              <option value="">All Users</option>
+              <option>Alex Johnson</option>
+              <option>Sara Lee</option>
+              <option>Mike Chen</option>
+            </select>
+            <select class="form-input select-input" id="filterStatus" onchange="renderAdminTasks()" style="width:auto;padding:8px 12px;font-size:13px;">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="in-progress">In Progress</option>
+              <option value="paused">Paused</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-box">
+          <table>
+            <thead><tr><th>Task</th><th>User</th><th>Priority</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="adminTasksTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- USER PROGRESS -->
+      <div id="admin-panel-progress" class="panel-hidden">
+        <div class="stats-grid" style="grid-template-columns:1fr" id="userProgressCards"></div>
+      </div>
+
+      <!-- ADMIN OWN TASKS -->
+      <div id="admin-panel-owntasks" class="panel-hidden">
+        <div class="own-task-form">
+          <h3 style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:20px;">Add My Own Task</h3>
+          <div id="alertOwnAdmin" class="alert"></div>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">Task Title</label>
+              <input class="form-input" id="ownAdminTitle" placeholder="Task title">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date</label>
+              <input class="form-input" id="ownAdminDue" type="date">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-input" id="ownAdminDesc" placeholder="Any notes..."></textarea>
+          </div>
+          <button class="btn btn-accent" onclick="addOwnAdminTask()">Add Task</button>
+        </div>
+        <div class="task-cards-grid" id="adminOwnTasksGrid"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="admin-panel-settings" class="panel-hidden">
+        <div class="card-box" style="max-width:600px;">
+          <div class="card-box-header"><span class="card-box-title">Notification Preferences</span></div>
+          <div style="padding:0 20px;">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Task completion alerts</div>
+                <div class="settings-row-sub">Get notified when users complete tasks</div>
+              </div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Task started alerts</div>
+                <div class="settings-row-sub">Get notified when users start tasks</div>
+              </div>
+              <button class="toggle" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Overdue task reminders</div>
+                <div class="settings-row-sub">Remind about tasks past due date</div>
+              </div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+          </div>
+        </div>
+        <div class="card-box" style="max-width:600px;margin-top:20px;">
+          <div class="card-box-header"><span class="card-box-title">Account</span></div>
+          <div style="padding:20px;">
+            <div class="form-group">
+              <label class="form-label">Display Name</label>
+              <input class="form-input" value="Admin" style="max-width:280px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" value="admin@taskflow.com" style="max-width:280px;">
+            </div>
+            <button class="btn btn-accent" onclick="showAlert('alertSettings','Settings saved!','success')">Save Changes</button>
+            <div id="alertSettings" class="alert" style="max-width:280px;margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /adminApp -->
+
+<!-- ═══════════════════ USER APP ═══════════════════ -->
+<div id="userApp" class="app" style="display:none;">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">TF</div>
+      <span class="sidebar-logo-text">TaskFlow</span>
+    </div>
+    <div class="sidebar-section-label">Main</div>
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="userNav('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="userNav('assigned',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Assigned Tasks
+      </button>
+      <button class="nav-item" onclick="userNav('progress',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        My Progress
+      </button>
+      <button class="nav-item" onclick="userNav('owntasks',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/></svg>
+        My Tasks
+      </button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="avatar av-user" id="userAvatarSidebar">AJ</div>
+        <div class="user-info">
+          <div class="user-name" id="userNameSidebar">Alex Johnson</div>
+          <div class="user-role">Team Member</div>
+        </div>
+        <svg onclick="doLogout()" style="width:16px;height:16px;color:var(--text3);cursor:pointer;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="userPageTitle">Dashboard</span>
+      <div class="topbar-actions">
+        <div class="notif-btn" onclick="toggleNotifPanel('user')" id="userNotifBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-count" id="userNotifCount">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-panel" id="userNotifPanel">
+      <div class="notif-panel-header">
+        <span>Notifications</span>
+        <button onclick="clearNotifs('user')" class="btn btn-sm btn-outline">Clear all</button>
+      </div>
+      <div id="userNotifList">
+        <div class="empty-state" style="padding:24px"><p>No notifications yet</p></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- USER DASHBOARD -->
+      <div id="user-panel-dashboard" class="panel-active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Assigned To Me</div>
+            <div class="stat-value stat-accent" id="u-stat-total">0</div>
+            <div class="stat-sub">Total tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value stat-amber" id="u-stat-progress">0</div>
+            <div class="stat-sub">Currently working</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value stat-green" id="u-stat-done">0</div>
+            <div class="stat-sub">Finished tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">My Own Tasks</div>
+            <div class="stat-value" style="color:var(--blue)" id="u-stat-own">0</div>
+            <div class="stat-sub">Self-assigned</div>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header"><span class="card-box-title">Recent Assigned Tasks</span></div>
+          <div id="userDashRecent"></div>
+        </div>
+      </div>
+
+      <!-- ASSIGNED TASKS -->
+      <div id="user-panel-assigned" class="panel-hidden">
+        <div class="section-header">
+          <span class="section-title">Tasks Assigned to Me</span>
+          <select class="form-input select-input" id="userFilterStatus" onchange="renderUserAssigned()" style="width:auto;padding:8px 12px;font-size:13px;">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="in-progress">In Progress</option>
+            <option value="paused">Paused</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="task-cards-grid" id="userAssignedGrid"></div>
+      </div>
+
+      <!-- USER PROGRESS -->
+      <div id="user-panel-progress" class="panel-hidden">
+        <div id="userProgressView"></div>
+      </div>
+
+      <!-- USER OWN TASKS -->
+      <div id="user-panel-owntasks" class="panel-hidden">
+        <div class="own-task-form">
+          <h3 style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:20px;">Add My Own Task</h3>
+          <div id="alertOwnUser" class="alert"></div>
+          <div class="two-col">
+            <div class="form-group">
+              <label class="form-label">Task Title</label>
+              <input class="form-input" id="ownUserTitle" placeholder="Task title">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date</label>
+              <input class="form-input" id="ownUserDue" type="date">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-input" id="ownUserDesc" placeholder="Any notes..."></textarea>
+          </div>
+          <button class="btn btn-accent" onclick="addOwnUserTask()">Add Task</button>
+        </div>
+        <div class="task-cards-grid" id="userOwnTasksGrid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EDIT TASK MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 class="modal-title">Edit Task</h3>
+    <input type="hidden" id="editTaskId">
+    <div class="form-group">
+      <label class="form-label">Task Title</label>
+      <input class="form-input" id="editTitle">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" id="editDesc"></textarea>
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="editDue" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-input select-input" id="editPriority">
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="saveEditTask()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let currentRole = null;
+let currentLoginTab = 'admin';
+
+let tasks = []; // assigned tasks
+let adminOwnTasks = [];
+let userOwnTasks = [];
+let adminNotifs = [];
+let userNotifs = [];
+let taskIdCounter = 1;
+let notifIdCounter = 1;
+
+const USERS = ['Alex Johnson', 'Sara Lee', 'Mike Chen'];
+const currentUser = 'Alex Johnson'; // simulated logged-in user
+
+// ═══════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════
+function switchTab(role) {
+  currentLoginTab = role;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&role==='admin')||(i===1&&role==='user')));
+}
+
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'alert show alert-' + type;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value.trim();
+  if (!email || !pass) { showAlert('alertLogin','Please enter email and password','error'); return; }
+  if (currentLoginTab === 'admin' && email === 'admin@taskflow.com' && pass === 'admin123') {
+    launchApp('admin');
+  } else if (currentLoginTab === 'user' && email === 'user@taskflow.com' && pass === 'user123') {
+    launchApp('user');
+  } else {
+    showAlert('alertLogin','Invalid credentials. Check the demo hints below.','error');
+  }
+}
+
+function doGoogleLogin() {
+  launchApp(currentLoginTab);
+}
+
+function launchApp(role) {
+  currentRole = role;
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById(role + 'App').style.display = 'flex';
+  if (role === 'admin') { updateAdminStats(); renderAdminTasks(); renderTeamTable(); renderUserProgress(); renderAdminOwnTasks(); }
+  if (role === 'user') { updateUserStats(); renderUserAssigned(); renderUserProgress_(); renderUserOwnTasks(); renderUserDashRecent(); }
+}
+
+function doLogout() {
+  document.getElementById(currentRole + 'App').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  currentRole = null;
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
+  // close notif panels
+  document.querySelectorAll('.notif-panel').forEach(p => p.classList.remove('open'));
+}
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+function adminNav(panel, btn) {
+  document.querySelectorAll('#adminApp .nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('#adminApp [id^="admin-panel-"]').forEach(p => { p.className = 'panel-hidden'; });
+  const el = document.getElementById('admin-panel-' + panel);
+  if (el) { el.className = 'panel-active'; }
+  const titles = {dashboard:'Dashboard',assign:'Assign Task',tasks:'View Tasks',progress:'User Progress',owntasks:'My Tasks',settings:'Settings'};
+  document.getElementById('adminPageTitle').textContent = titles[panel] || panel;
+  if (panel === 'tasks') renderAdminTasks();
+  if (panel === 'progress') renderUserProgress();
+  if (panel === 'dashboard') { updateAdminStats(); renderTeamTable(); }
+  if (panel === 'owntasks') renderAdminOwnTasks();
+  document.querySelectorAll('.notif-panel').forEach(p => p.classList.remove('open'));
+}
+
+function userNav(panel, btn) {
+  document.querySelectorAll('#userApp .nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('#userApp [id^="user-panel-"]').forEach(p => { p.className = 'panel-hidden'; });
+  const el = document.getElementById('user-panel-' + panel);
+  if (el) { el.className = 'panel-active'; }
+  const titles = {dashboard:'Dashboard',assigned:'Assigned Tasks',progress:'My Progress',owntasks:'My Tasks'};
+  document.getElementById('userPageTitle').textContent = titles[panel] || panel;
+  if (panel === 'assigned') renderUserAssigned();
+  if (panel === 'progress') renderUserProgress_();
+  if (panel === 'dashboard') { updateUserStats(); renderUserDashRecent(); }
+  if (panel === 'owntasks') renderUserOwnTasks();
+  document.querySelectorAll('.notif-panel').forEach(p => p.classList.remove('open'));
+}
+
+// ═══════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════
+function toggleNotifPanel(role) {
+  const panel = document.getElementById(role + 'NotifPanel');
+  panel.classList.toggle('open');
+  // mark as read
+  if (panel.classList.contains('open')) {
+    if (role === 'admin') { adminNotifs.forEach(n => n.unread = false); updateNotifBadge('admin'); }
+    if (role === 'user') { userNotifs.forEach(n => n.unread = false); updateNotifBadge('user'); }
+  }
+}
+
+function updateNotifBadge(role) {
+  const notifs = role === 'admin' ? adminNotifs : userNotifs;
+  const unread = notifs.filter(n => n.unread).length;
+  const count = document.getElementById(role + 'NotifCount');
+  if (unread > 0) { count.textContent = unread; count.classList.add('show'); count.classList.add('pulse'); setTimeout(()=>count.classList.remove('pulse'),3000); }
+  else { count.classList.remove('show'); }
+  renderNotifList(role);
+}
+
+function renderNotifList(role) {
+  const notifs = role === 'admin' ? adminNotifs : userNotifs;
+  const list = document.getElementById(role + 'NotifList');
+  if (!notifs.length) { list.innerHTML = '<div class="empty-state" style="padding:24px"><p>No notifications yet</p></div>'; return; }
+  list.innerHTML = [...notifs].reverse().map(n => `
+    <div class="notif-item ${n.unread?'unread':''}">
+      <div class="notif-item-title">${n.title}</div>
+      <div class="notif-item-sub">${n.body}</div>
+      <div class="notif-item-time">${n.time}</div>
+    </div>`).join('');
+}
+
+function clearNotifs(role) {
+  if (role === 'admin') adminNotifs = [];
+  else userNotifs = [];
+  updateNotifBadge(role);
+}
+
+function addNotif(role, title, body) {
+  const notif = { id: notifIdCounter++, title, body, unread: true, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) };
+  if (role === 'admin') adminNotifs.push(notif);
+  else userNotifs.push(notif);
+  updateNotifBadge(role);
+}
+
+// ═══════════════════════════════════
+// TASK HELPERS
+// ═══════════════════════════════════
+function statusBadge(s) {
+  const map = { pending:'badge-gray', 'in-progress':'badge-amber', paused:'badge-blue', completed:'badge-green' };
+  const labels = { pending:'Pending', 'in-progress':'In Progress', paused:'Paused', completed:'Completed' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${labels[s]||s}</span>`;
+}
+function priorityBadge(p) {
+  const map = { high:'badge-red', medium:'badge-amber', low:'badge-green' };
+  return `<span class="badge ${map[p]||'badge-gray'}">${p}</span>`;
+}
+function accentClass(s) {
+  const map = { pending:'accent-accent', 'in-progress':'accent-amber', paused:'accent-blue', completed:'accent-green' };
+  return map[s] || 'accent-accent';
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+function isOverdue(due) {
+  if (!due) return false;
+  return new Date(due + 'T00:00:00') < new Date();
+}
+
+// ═══════════════════════════════════
+// ADMIN: ASSIGN TASK
+// ═══════════════════════════════════
+function assignTask() {
+  const title = document.getElementById('aTitle').value.trim();
+  const user = document.getElementById('aUser').value;
+  const desc = document.getElementById('aDesc').value.trim();
+  const due = document.getElementById('aDue').value;
+  const priority = document.getElementById('aPriority').value;
+  if (!title) { showAlert('alertAssign','Please enter a task title','error'); return; }
+  if (!user) { showAlert('alertAssign','Please select a user','error'); return; }
+  const task = { id: taskIdCounter++, title, user, desc, due, priority, status:'pending', createdAt: new Date().toISOString() };
+  tasks.push(task);
+  // send notification to user
+  addNotif('user', '📋 New task assigned', `"${title}" was assigned to you by Admin`);
+  addActivity(`Task "<b>${title}</b>" assigned to <b>${user}</b>`);
+  showAlert('alertAssign', `Task assigned to ${user} successfully!`, 'success');
+  clearAssignForm();
+  updateAdminStats();
+}
+
+function clearAssignForm() {
+  ['aTitle','aDesc','aDue'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('aUser').value = '';
+  document.getElementById('aPriority').value = 'medium';
+}
+
+// ═══════════════════════════════════
+// ADMIN: VIEW TASKS
+// ═══════════════════════════════════
+function renderAdminTasks() {
+  const tbody = document.getElementById('adminTasksTable');
+  const filterUser = document.getElementById('filterUser')?.value || '';
+  const filterStatus = document.getElementById('filterStatus')?.value || '';
+  let filtered = tasks.filter(t => (!filterUser || t.user === filterUser) && (!filterStatus || t.status === filterStatus));
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:32px;">No tasks found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(t => `
+    <tr>
+      <td><div style="font-weight:500">${t.title}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${t.desc||'No description'}</div></td>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-user" style="width:26px;height:26px;font-size:10px;">${t.user.split(' ').map(w=>w[0]).join('')}</div>${t.user}</div></td>
+      <td>${priorityBadge(t.priority)}</td>
+      <td><span style="${isOverdue(t.due)&&t.status!=='completed'?'color:var(--red)':''}">${formatDate(t.due)}</span></td>
+      <td>${statusBadge(t.status)}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-outline" onclick="openEditModal(${t.id})">Edit</button>
+          <button class="btn btn-sm btn-red" onclick="deleteTask(${t.id})">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  renderAdminTasks(); updateAdminStats(); renderTeamTable();
+}
+
+// ═══════════════════════════════════
+// ADMIN: STATS
+// ═══════════════════════════════════
+function updateAdminStats() {
+  document.getElementById('stat-total').textContent = tasks.length;
+  document.getElementById('stat-inprogress').textContent = tasks.filter(t=>t.status==='in-progress').length;
+  document.getElementById('stat-done').textContent = tasks.filter(t=>t.status==='completed').length;
+  document.getElementById('stat-pending').textContent = tasks.filter(t=>t.status==='pending').length;
+}
+
+let activityLog = [];
+function addActivity(msg) {
+  activityLog.unshift({ msg, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+  if (activityLog.length > 10) activityLog.pop();
+  renderActivity();
+}
+function renderActivity() {
+  const el = document.getElementById('recentActivity');
+  if (!el) return;
+  if (!activityLog.length) { el.innerHTML = '<div class="empty-state"><p>No activity yet</p></div>'; return; }
+  el.innerHTML = `<div style="padding:4px 0;">` + activityLog.map(a => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);">
+      <span style="font-size:13px;">${a.msg}</span>
+      <span style="font-size:11px;color:var(--text3);flex-shrink:0;margin-left:12px">${a.time}</span>
+    </div>`).join('') + `</div>`;
+}
+
+function renderTeamTable() {
+  const tbody = document.getElementById('teamTable');
+  tbody.innerHTML = USERS.map(u => {
+    const userTasks = tasks.filter(t => t.user === u);
+    const done = userTasks.filter(t => t.status === 'completed').length;
+    const inprog = userTasks.filter(t => t.status === 'in-progress').length;
+    const rate = userTasks.length ? Math.round(done / userTasks.length * 100) : 0;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-user" style="width:28px;height:28px;font-size:11px;">${u.split(' ').map(w=>w[0]).join('')}</div>${u}</div></td>
+      <td>${userTasks.length}</td>
+      <td><span class="badge badge-amber">${inprog}</span></td>
+      <td><span class="badge badge-green">${done}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="progress-bar" style="width:80px;"><div class="progress-fill pf-accent" style="width:${rate}%"></div></div>
+          <span style="font-size:12px;color:var(--text2)">${rate}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════
+// ADMIN: USER PROGRESS
+// ═══════════════════════════════════
+function renderUserProgress() {
+  const el = document.getElementById('userProgressCards');
+  if (!el) return;
+  el.innerHTML = USERS.map(u => {
+    const userTasks = tasks.filter(t => t.user === u);
+    const done = userTasks.filter(t=>t.status==='completed').length;
+    const inprog = userTasks.filter(t=>t.status==='in-progress').length;
+    const pend = userTasks.filter(t=>t.status==='pending').length;
+    const rate = userTasks.length ? Math.round(done/userTasks.length*100) : 0;
+    return `
+    <div class="card-box" style="margin-bottom:16px;">
+      <div class="card-box-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar av-user">${u.split(' ').map(w=>w[0]).join('')}</div>
+          <span class="card-box-title">${u}</span>
+        </div>
+        <span class="badge badge-accent">${rate}% complete</span>
+      </div>
+      <div style="padding:16px 20px;">
+        <div class="progress-bar" style="margin-bottom:16px;height:6px;"><div class="progress-fill pf-green" style="width:${rate}%"></div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div style="text-align:center;padding:12px;background:var(--bg3);border-radius:var(--radius-sm);">
+            <div style="font-size:22px;font-weight:700;color:var(--text3)">${pend}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px;">Pending</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--amber-bg);border-radius:var(--radius-sm);">
+            <div style="font-size:22px;font-weight:700;color:var(--amber)">${inprog}</div>
+            <div style="font-size:11px;color:var(--amber);margin-top:4px;">In Progress</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--green-bg);border-radius:var(--radius-sm);">
+            <div style="font-size:22px;font-weight:700;color:var(--green)">${done}</div>
+            <div style="font-size:11px;color:var(--green);margin-top:4px;">Completed</div>
+          </div>
+        </div>
+        ${userTasks.length ? `
+        <div style="margin-top:16px;">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Task Breakdown</div>
+          ${userTasks.map(t=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:13px;">${t.title}</span>
+            <div style="display:flex;gap:6px;">${priorityBadge(t.priority)} ${statusBadge(t.status)}</div>
+          </div>`).join('')}
+        </div>` : '<div class="empty-state" style="padding:20px 0;"><p>No tasks assigned yet</p></div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════
+// ADMIN: OWN TASKS
+// ═══════════════════════════════════
+function addOwnAdminTask() {
+  const title = document.getElementById('ownAdminTitle').value.trim();
+  const due = document.getElementById('ownAdminDue').value;
+  const desc = document.getElementById('ownAdminDesc').value.trim();
+  if (!title) { showAlert('alertOwnAdmin','Please enter a task title','error'); return; }
+  adminOwnTasks.push({ id: taskIdCounter++, title, due, desc, status:'pending' });
+  ['ownAdminTitle','ownAdminDue','ownAdminDesc'].forEach(id => document.getElementById(id).value = '');
+  showAlert('alertOwnAdmin','Task added!','success');
+  renderAdminOwnTasks();
+}
+
+function renderAdminOwnTasks() {
+  const el = document.getElementById('adminOwnTasksGrid');
+  if (!el) return;
+  if (!adminOwnTasks.length) { el.innerHTML = '<div class="empty-state"><p>No personal tasks yet</p></div>'; return; }
+  el.innerHTML = adminOwnTasks.map(t => renderOwnTaskCard(t, 'admin')).join('');
+}
+
+function renderOwnTaskCard(t, owner) {
+  return `
+  <div class="task-card">
+    <div class="task-card-accent ${accentClass(t.status)}"></div>
+    <div class="task-card-title">${t.title}</div>
+    ${t.desc ? `<div class="task-card-desc">${t.desc}</div>` : ''}
+    <div class="task-card-meta">
+      ${statusBadge(t.status)}
+      ${t.due ? `<span class="due-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${formatDate(t.due)}</span>` : ''}
+    </div>
+    <div class="task-card-actions">
+      ${t.status==='pending' ? `<button class="btn btn-sm btn-accent" onclick="changeOwnStatus(${t.id},'in-progress','${owner}')">Start</button>` : ''}
+      ${t.status==='in-progress' ? `<button class="btn btn-sm btn-amber" onclick="changeOwnStatus(${t.id},'paused','${owner}')">Pause</button>` : ''}
+      ${t.status==='paused' ? `<button class="btn btn-sm btn-accent" onclick="changeOwnStatus(${t.id},'in-progress','${owner}')">Resume</button>` : ''}
+      ${(t.status==='in-progress'||t.status==='paused') ? `<button class="btn btn-sm btn-green" onclick="changeOwnStatus(${t.id},'completed','${owner}')">Complete</button>` : ''}
+      ${t.status!=='completed' ? `<button class="btn btn-sm btn-outline" onclick="deleteOwnTask(${t.id},'${owner}')">Delete</button>` : '<span class="badge badge-green" style="margin-top:2px;">Done ✓</span>'}
+    </div>
+  </div>`;
+}
+
+function changeOwnStatus(id, newStatus, owner) {
+  const list = owner === 'admin' ? adminOwnTasks : userOwnTasks;
+  const t = list.find(t => t.id === id);
+  if (t) t.status = newStatus;
+  if (owner === 'admin') renderAdminOwnTasks();
+  else renderUserOwnTasks();
+}
+
+function deleteOwnTask(id, owner) {
+  if (owner === 'admin') { adminOwnTasks = adminOwnTasks.filter(t => t.id !== id); renderAdminOwnTasks(); }
+  else { userOwnTasks = userOwnTasks.filter(t => t.id !== id); renderUserOwnTasks(); updateUserStats(); }
+}
+
+// ═══════════════════════════════════
+// EDIT TASK MODAL
+// ═══════════════════════════════════
+function openEditModal(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  document.getElementById('editTaskId').value = id;
+  document.getElementById('editTitle').value = t.title;
+  document.getElementById('editDesc').value = t.desc || '';
+  document.getElementById('editDue').value = t.due || '';
+  document.getElementById('editPriority').value = t.priority;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+function saveEditTask() {
+  const id = parseInt(document.getElementById('editTaskId').value);
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.title = document.getElementById('editTitle').value.trim() || t.title;
+  t.desc = document.getElementById('editDesc').value.trim();
+  t.due = document.getElementById('editDue').value;
+  t.priority = document.getElementById('editPriority').value;
+  // notify user of edit
+  addNotif('user', '✏️ Task updated', `"${t.title}" was updated by Admin`);
+  closeEditModal();
+  renderAdminTasks(); updateAdminStats();
+}
+
+// ═══════════════════════════════════
+// USER: ASSIGNED TASKS
+// ═══════════════════════════════════
+function getMyTasks() {
+  return tasks.filter(t => t.user === currentUser);
+}
+
+function renderUserAssigned() {
+  const grid = document.getElementById('userAssignedGrid');
+  if (!grid) return;
+  const filterStatus = document.getElementById('userFilterStatus')?.value || '';
+  let myTasks = getMyTasks().filter(t => !filterStatus || t.status === filterStatus);
+  if (!myTasks.length) {
+    grid.innerHTML = '<div class="empty-state"><p>No tasks assigned to you yet</p></div>';
+    return;
+  }
+  grid.innerHTML = myTasks.map(t => renderAssignedCard(t)).join('');
+}
+
+function renderAssignedCard(t) {
+  const canStart = t.status === 'pending';
+  const canPause = t.status === 'in-progress';
+  const canResume = t.status === 'paused';
+  const canComplete = t.status === 'in-progress' || t.status === 'paused';
+  const isDone = t.status === 'completed';
+  return `
+  <div class="task-card" id="tcard-${t.id}">
+    <div class="task-card-accent ${accentClass(t.status)}"></div>
+    <div class="task-card-title">${t.title}</div>
+    ${t.desc ? `<div class="task-card-desc">${t.desc}</div>` : ''}
+    <div class="task-card-meta">
+      ${statusBadge(t.status)}
+      ${priorityBadge(t.priority)}
+      ${t.due ? `<span class="due-badge ${isOverdue(t.due)&&!isDone?'priority-high':''}">${formatDate(t.due)}</span>` : ''}
+    </div>
+    <div class="task-card-actions">
+      ${isDone ? '<span class="badge badge-green" style="font-size:13px;padding:5px 12px;">✓ Completed</span>' : ''}
+      ${canStart ? `<button class="btn btn-accent" onclick="userTaskAction(${t.id},'start')">▶ Start</button>` : ''}
+      ${canPause ? `<button class="btn btn-amber" onclick="userTaskAction(${t.id},'pause')">⏸ Pause</button>` : ''}
+      ${canResume ? `<button class="btn btn-accent" onclick="userTaskAction(${t.id},'resume')">▶ Resume</button>` : ''}
+      ${canComplete ? `<button class="btn btn-green" onclick="userTaskAction(${t.id},'complete')">✓ Complete</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function userTaskAction(id, action) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  if (action === 'start') {
+    t.status = 'in-progress';
+    addNotif('admin', '▶ Task Started', `${currentUser} started "${t.title}"`);
+    addActivity(`<b>${currentUser}</b> started task "<b>${t.title}</b>"`);
+    refreshAll();
+  } else if (action === 'pause') {
+    t.status = 'paused';
+    refreshAll();
+  } else if (action === 'resume') {
+    t.status = 'in-progress';
+    refreshAll();
+  } else if (action === 'complete') {
+    // Show inline confirmation instead of confirm()
+    showCompleteConfirm(id);
+    return;
+  }
+}
+
+function showCompleteConfirm(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  const card = document.getElementById('tcard-' + id);
+  if (!card) return;
+  // Replace card actions with confirmation prompt
+  const actionsEl = card.querySelector('.task-card-actions');
+  actionsEl.innerHTML = `
+    <div style="background:var(--red-bg);border:1px solid rgba(240,90,90,0.25);border-radius:var(--radius-sm);padding:10px 12px;width:100%;">
+      <div style="font-size:13px;color:var(--red);font-weight:500;margin-bottom:8px;">⚠️ Mark as complete? This cannot be undone.</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-danger" onclick="confirmComplete(${id})">Yes, Complete</button>
+        <button class="btn btn-sm btn-outline" onclick="renderUserAssigned()">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function confirmComplete(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.status = 'completed';
+  addNotif('admin', '✅ Task Completed!', `${currentUser} completed "${t.title}"`);
+  addActivity(`<b>${currentUser}</b> completed task "<b>${t.title}</b>"`);
+  refreshAll();
+}
+
+function refreshAll() {
+  renderUserAssigned();
+  updateUserStats();
+  updateAdminStats();
+  renderAdminTasks();
+  renderTeamTable();
+  renderUserDashRecent();
+}
+
+// ═══════════════════════════════════
+// USER: STATS
+// ═══════════════════════════════════
+function updateUserStats() {
+  const my = getMyTasks();
+  document.getElementById('u-stat-total').textContent = my.length;
+  document.getElementById('u-stat-progress').textContent = my.filter(t=>t.status==='in-progress').length;
+  document.getElementById('u-stat-done').textContent = my.filter(t=>t.status==='completed').length;
+  document.getElementById('u-stat-own').textContent = userOwnTasks.length;
+}
+
+function renderUserDashRecent() {
+  const el = document.getElementById('userDashRecent');
+  if (!el) return;
+  const my = getMyTasks().slice(-5).reverse();
+  if (!my.length) { el.innerHTML = '<div class="empty-state"><p>No tasks assigned yet</p></div>'; return; }
+  el.innerHTML = `<table>
+    <thead><tr><th>Task</th><th>Priority</th><th>Due</th><th>Status</th></tr></thead>
+    <tbody>${my.map(t=>`<tr>
+      <td style="font-weight:500">${t.title}</td>
+      <td>${priorityBadge(t.priority)}</td>
+      <td>${formatDate(t.due)}</td>
+      <td>${statusBadge(t.status)}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+// ═══════════════════════════════════
+// USER: PROGRESS
+// ═══════════════════════════════════
+function renderUserProgress_() {
+  const el = document.getElementById('userProgressView');
+  if (!el) return;
+  const my = getMyTasks();
+  const done = my.filter(t=>t.status==='completed').length;
+  const inprog = my.filter(t=>t.status==='in-progress').length;
+  const pend = my.filter(t=>t.status==='pending').length;
+  const rate = my.length ? Math.round(done/my.length*100) : 0;
+  el.innerHTML = `
+  <div class="card-box" style="margin-bottom:20px;">
+    <div class="card-box-header"><span class="card-box-title">Overall Progress</span><span class="badge badge-accent">${rate}%</span></div>
+    <div style="padding:20px;">
+      <div class="progress-bar" style="height:8px;margin-bottom:20px;"><div class="progress-fill pf-green" style="width:${rate}%"></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div style="text-align:center;padding:16px;background:var(--bg3);border-radius:var(--radius-sm);">
+          <div style="font-size:28px;font-weight:700;color:var(--text3)">${pend}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;">Pending</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--amber-bg);border-radius:var(--radius-sm);">
+          <div style="font-size:28px;font-weight:700;color:var(--amber)">${inprog}</div>
+          <div style="font-size:12px;color:var(--amber);margin-top:4px;">In Progress</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--green-bg);border-radius:var(--radius-sm);">
+          <div style="font-size:28px;font-weight:700;color:var(--green)">${done}</div>
+          <div style="font-size:12px;color:var(--green);margin-top:4px;">Completed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  ${my.length ? `
+  <div class="card-box">
+    <div class="card-box-header"><span class="card-box-title">Task List</span></div>
+    <table>
+      <thead><tr><th>Task</th><th>Priority</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>${my.map(t=>`<tr>
+        <td style="font-weight:500">${t.title}</td>
+        <td>${priorityBadge(t.priority)}</td>
+        <td>${formatDate(t.due)}</td>
+        <td>${statusBadge(t.status)}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>` : ''}`;
+}
+
+// ═══════════════════════════════════
+// USER: OWN TASKS
+// ═══════════════════════════════════
+function addOwnUserTask() {
+  const title = document.getElementById('ownUserTitle').value.trim();
+  const due = document.getElementById('ownUserDue').value;
+  const desc = document.getElementById('ownUserDesc').value.trim();
+  if (!title) { showAlert('alertOwnUser','Please enter a task title','error'); return; }
+  userOwnTasks.push({ id: taskIdCounter++, title, due, desc, status:'pending' });
+  ['ownUserTitle','ownUserDue','ownUserDesc'].forEach(id => document.getElementById(id).value = '');
+  showAlert('alertOwnUser','Task added!','success');
+  renderUserOwnTasks();
+  updateUserStats();
+}
+
+function renderUserOwnTasks() {
+  const el = document.getElementById('userOwnTasksGrid');
+  if (!el) return;
+  if (!userOwnTasks.length) { el.innerHTML = '<div class="empty-state"><p>No personal tasks yet</p></div>'; return; }
+  el.innerHTML = userOwnTasks.map(t => renderOwnTaskCard(t, 'user')).join('');
+}
+
+// ═══════════════════════════════════
+// SEED DEMO DATA
+// ═══════════════════════════════════
+(function seedDemoData() {
+  const today = new Date();
+  const d = (offset) => {
+    const dt = new Date(today);
+    dt.setDate(dt.getDate() + offset);
+    return dt.toISOString().split('T')[0];
+  };
+  tasks = [
+    { id: taskIdCounter++, title:'Redesign homepage mockup', user:'Alex Johnson', desc:'Update the hero section and navigation layout', due:d(3), priority:'high', status:'in-progress', createdAt: new Date().toISOString() },
+    { id: taskIdCounter++, title:'Write Q2 report', user:'Alex Johnson', desc:'Summarize quarterly metrics and KPIs', due:d(7), priority:'medium', status:'pending', createdAt: new Date().toISOString() },
+    { id: taskIdCounter++, title:'Fix login bug', user:'Sara Lee', desc:'Users getting session timeout too early', due:d(1), priority:'high', status:'in-progress', createdAt: new Date().toISOString() },
+    { id: taskIdCounter++, title:'Update API docs', user:'Mike Chen', desc:'Document new endpoints added in v2.1', due:d(5), priority:'low', status:'pending', createdAt: new Date().toISOString() },
+    { id: taskIdCounter++, title:'Deploy staging env', user:'Mike Chen', desc:'Set up new staging server for testing', due:d(-1), priority:'medium', status:'completed', createdAt: new Date().toISOString() },
+  ];
+  activityLog = [
+    { msg: 'Demo data loaded — explore the app!', time: 'Now' }
+  ];
+})();
+
+// Close notif panel on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.notif-panel') && !e.target.closest('.notif-btn')) {
+    document.querySelectorAll('.notif-panel').forEach(p => p.classList.remove('open'));
+  }
+});
+
+// Close modal on backdrop click
+document.getElementById('editModal').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+</script>
+</body>
+</html>
